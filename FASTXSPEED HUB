@@ -1,0 +1,50 @@
+-- Auto Steal Brainrot Script
+-- Safe + works only inside your own game
+
+local STEAL_RANGE = 12            -- distance within which brainrot is stolen
+local STEAL_AMOUNT = 5            -- how much brainrot energy gets stolen per tick
+local STEAL_RATE = 1              -- how often (in seconds) to steal
+
+local Players = game:GetService("Players")
+
+-- Give every player a "Brainrot" value
+Players.PlayerAdded:Connect(function(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    leaderstats.Parent = player
+
+    local brainrot = Instance.new("IntValue")
+    brainrot.Name = "Brainrot"
+    brainrot.Value = 50    -- starting brainrot
+    brainrot.Parent = leaderstats
+end)
+
+while true do
+    task.wait(STEAL_RATE)
+
+    for _, stealer in ipairs(Players:GetPlayers()) do
+        local char1 = stealer.Character
+        local hrp1 = char1 and char1:FindFirstChild("HumanoidRootPart")
+        local stat1 = stealer:FindFirstChild("leaderstats") and stealer.leaderstats:FindFirstChild("Brainrot")
+
+        if hrp1 and stat1 then
+            for _, target in ipairs(Players:GetPlayers()) do
+                if target ~= stealer then
+                    local char2 = target.Character
+                    local hrp2 = char2 and char2:FindFirstChild("HumanoidRootPart")
+                    local stat2 = target:FindFirstChild("leaderstats") and target.leaderstats:FindFirstChild("Brainrot")
+
+                    if hrp2 and stat2 then
+                        local distance = (hrp1.Position - hrp2.Position).Magnitude
+
+                        if distance <= STEAL_RANGE and stat2.Value > 0 then
+                            -- Steal
+                            stat2.Value = math.max(stat2.Value - STEAL_AMOUNT, 0)
+                            stat1.Value = stat1.Value + STEAL_AMOUNT
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
